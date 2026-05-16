@@ -21,7 +21,7 @@
 
 #define TAG "OPENAI_APP"
 
-#define OPENAI_REALTIME_URL     "https://api.openai.com/v1/realtime?model="
+#define OPENAI_REALTIME_URL     "https://api.openai.com/v1/realtime/calls"
 
 #define OPENAI_TASK_PRIORITY    10
 #define OPENAI_TASK_CORE        tskNO_AFFINITY
@@ -96,9 +96,9 @@ static int peer_msg_handler(esp_peer_msg_t *msg, void *ctx)
             ESP_LOGE(TAG, "Fail to allocate memory for SDP message");
             return -1;
         }
-        char url[256] = { 0 };
-        sprintf(url, OPENAI_REALTIME_URL "%s", openai.config.model);
-        https_post(url, openai.config.api_key, (char *)msg->data, (char *)sdp_msg.data);
+        https_post_realtime_call(OPENAI_REALTIME_URL, openai.config.api_key,
+                                 (const char *)msg->data, openai.config.model,
+                                 (char *)sdp_msg.data);
 
         sdp_msg.size = strlen((char *)sdp_msg.data);
         esp_peer_send_msg(openai.peer, &sdp_msg);

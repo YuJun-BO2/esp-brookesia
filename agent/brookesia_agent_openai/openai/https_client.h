@@ -27,6 +27,23 @@ extern "C" {
  */
 int https_post(const char *url, const char *api_key, char *data, char *body);
 
+/**
+ * @brief  POST a WebRTC SDP offer to OpenAI Realtime GA endpoint
+ *         (multipart/form-data with `sdp` and `session` parts).
+ *
+ * @param[in]   url        Full URL, e.g. "https://api.openai.com/v1/realtime/calls"
+ * @param[in]   api_key    OpenAI API key (or ephemeral token)
+ * @param[in]   sdp_offer  SDP offer string (null-terminated)
+ * @param[in]   model      Realtime model name (e.g. "gpt-realtime-2"); embedded in
+ *                         the JSON `session` part as `{"type":"realtime","model":"..."}`
+ * @param[out]  body       Caller-allocated buffer for the SDP answer
+ *
+ * @return  0 on success, non-zero on failure
+ */
+int https_post_realtime_call(const char *url, const char *api_key,
+                             const char *sdp_offer, const char *model,
+                             char *body);
+
 #ifdef __cplusplus
 }
 #endif
