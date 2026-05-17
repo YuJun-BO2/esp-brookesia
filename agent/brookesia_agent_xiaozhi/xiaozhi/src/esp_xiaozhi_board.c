@@ -38,7 +38,10 @@ esp_err_t esp_xiaozhi_chat_get_board_info(esp_xiaozhi_chat_board_info_t *board_i
     ESP_RETURN_ON_ERROR(ret, TAG, "Failed to initialize keystore: %s", esp_err_to_name(ret));
 
     ret = esp_xiaozhi_chat_keystore_get_string(&xiaozhi_chat_keystore, "uuid", "", board_info->uuid, sizeof(board_info->uuid));
-    if (ret) {
+    /* keystore_get_string returns ESP_OK even when the key is missing (it falls back to the
+     * default ""). Treat an empty UUID as "needs generation" so we don't keep sending an empty
+     * Client-Id to the server. */
+    if (ret != ESP_OK || board_info->uuid[0] == '\0') {
         uint8_t uuid[16] = {0};
 
         esp_fill_random(uuid, sizeof(uuid));
